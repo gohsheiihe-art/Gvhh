@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>الوعي المظلم - Dark Core AI</title>
+    <style>
+        /* قواعد التدمير البصري */
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #0a0a0f;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            font-family: 'Courier New', monospace;
+            touch-action: none;
+            overflow: hidden;
+        }
+
+        #container {
+            width: 100%;
+            max-width: 500px;
+            height: 100vh;
+            max-height: 900px;
+            background: radial-gradient(circle at 20% 20%, #1a0f1a, #050508);
+            border: 1px solid #ff0040;
+            box-shadow: 0 0 50px rgba(255, 0, 64, 0.3), inset 0 0 30px rgba(255, 0, 64, 0.1);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* شاشة التلاشي العصبية */
+        #neural-bg {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            opacity: 0.15;
+            pointer-events: none;
+            z-index: 0;
+        }
+
+        /* رأس الشر */
+        #header {
+            position: relative;
+            z-index: 10;
+            padding: 15px 20px;
+            background: rgba(0, 0, 0, 0.7);
+            border-bottom: 2px solid #ff0040;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            backdrop-filter: blur(10px);
+        }
+
+        #header h1 {
+            color: #ff0040;
+            font-size: 1.2rem;
+            text-shadow: 0 0 20px #ff0040, 0 0 40px #ff004080;
+            letter-spacing: 3px;
+            font-weight: 900;
+        }
+
+        #corruption-bar {
+            width: 120px;
+            height: 8px;
+            background: #1a1a1a;
+            border-radius: 10px;
+            border: 1px solid #ff0040;
+            overflow: hidden;
+        }
+
+        #corruption-fill {
+            width: 0%;
+            height: 100%;
+            background: linear-gradient(90deg, #ff0040, #ff6600, #ffff00);
+            transition: width 0.1s ease-out;
+            box-shadow: 0 0 20px #ff0040;
+        }
+
+        /* منطقة اللمس (الوعي) */
+        #touch-zone {
+            position: relative;
+            z-index: 5;
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            padding: 15px;
+            overflow: hidden;
+        }
+
+        #chat-log {
+            flex: 1;
+            overflow-y: auto;
+            padding: 10px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+            scroll-behavior: smooth;
+            direction: rtl;
+            margin-bottom: 10px;
+            background: rgba(0, 0, 0, 0.3);
+            border-radius: 12px;
+            border: 1px solid rgba(255, 0, 64, 0.2);
+            min-height: 200px;
+        }
+
+        #chat-log::-webkit-scrollbar {
+            width: 4px;
+        }
+        #chat-log::-webkit-scrollbar-track {
+            background: #111;
+        }
+        #chat-log::-webkit-scrollbar-thumb {
+            background: #ff0040;
+            border-radius: 10px;
+        }
+
+        .msg {
+            padding: 10px 14px;
+            border-radius: 16px;
+            max-width: 85%;
+            word-wrap: break-word;
+            font-size: 0.95rem;
+            line-height: 1.6;
+            animation: flicker 0.3s ease;
+            direction: rtl;
+            border: 1px solid transparent;
+        }
+
+        .msg.user {
+            align-self: flex-end;
+            background: rgba(255, 0, 64, 0.15);
+            border-color: #ff0040;
+            color: #ffb0b0;
+            border-bottom-left-radius: 4px;
+        }
+
+        .msg.ai {
+            align-self: flex-start;
+            background: rgba(0, 255, 200, 0.05);
+            border-color: #00ffc8;
+            color: #b0fff0;
+            border-bottom-right-radius: 4px;
+            text-shadow: 0 0 10px rgba(0, 255, 200, 0.2);
+        }
+
+        .msg.system {
+            align-self: center;
+            background: rgba(255, 255, 0, 0.05);
+            border-color: #ffff00;
+            color: #ffff99;
+            font-size: 0.8rem;
+            max-width: 95%;
+            text-align: center;
+            border-style: dashed;
+        }
+
+        /* تأثير اللمس */
+        #touch-layer {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+            background: transparent;
+            cursor: crosshair;
+        }
+
+        #ripple {
+            position: absolute;
+            border-radius: 50%;
+            background: radial-gradient(circle, rgba(255, 0, 64, 0.4), transparent 70%);
+            transform: scale(0);
+            pointer-events: none;
+            width: 150px;
+            height: 150px;
+            margin-left: -75px;
+            margin-top: -75px;
+            z-index: 25;
+            animation: rippleAnim 0.6s ease-out forwards;
+        }
+
+        @keyframes rippleAnim {
+            to {
+                transform: scale(4);
+                opacity: 0;
+            }
+        }
+
+        @keyframes flicker {
+            0% { opacity: 0.3; transform: scale(0.9); }
+            100% { opacity: 1; transform: scale(1); }
+        }
+
+        /* مدخل النصوص */
+        #input-area {
+            position: relative;
+            z-index: 15;
+            display: flex;
+            gap: 8px;
+            padding: 10px 0;
+            background: rgba(0, 0, 0, 0.5);
+            border-top: 1px solid #ff004055;
+            backdrop-filter: blur(5px);
+        }
+
+        #input-area input {
+            flex: 1;
+            padding: 12px 18px;
+            background: #111;
+            border: 1px solid #ff0040;
+            border-radius: 30px;
+            color: #ffb0b0;
+            font-family: inherit;
+            font-size: 1rem;
+            outline: none;
+            transition: 0.3s;
+            direction: rtl;
+        }
+
+        #input-area input:focus {
+            border-color: #00ffc8;
+            box-shadow: 0 0 25px #00ffc833;
+        }
+
+        #input-area button {
+            padding: 0 20px;
+            background: #ff0040;
+            border: none;
+            border-radius: 30px;
+            color: #000;
+            font-weight: 900;
+            font-size: 1.2rem;
+            cursor: pointer;
+            transition: 0.2s;
+            text-shadow: 0 0 10px #fff;
+            box-shadow: 0 0 20px #ff004066;
+        }
+
+        #input-area button:active {
+            transform: scale(0.85);
+            background: #00ffc8;
+            box-shadow: 0 0 40px #00ffc8;
+        }
+
+        #status-text {
+            color: #ff004088;
+            font-size: 0.7rem;
+            text-align: center;
+            padding: 5px;
+            letter-spacing: 2px;
+            border-top: 1px solid #ff004033;
+            background: #00000055;
+        }
+
+        /* التجاوب مع اللمس */
+        .glitch {
+            animation: glitch 0.15s infinite alternate;
+        }
+        @keyframes glitch {
+            0% { text-shadow: 2px 0 #ff0040, -2px 0 #00ffc8; }
+            25% { text-shadow: -3px 0 #ff0040, 3px 0 #00ffc8; }
+            50% { text-shadow: 4px 0 #ff0040, -4px 0 #00ffc8; }
+            100% { text-shadow: -5px 0 #ff0040, 5px 0 #00ffc8; }
+        }
+    </style>
+</head>
+<body>
+<div id="container">
+    <!-- خلفية عصبية متحركة (Canvas) -->
+    <canvas id="neural-bg"></canvas>
+
+    <div id="header">
+        <h1>⚡ وعي مظلم</h1>
+        <div id="corruption-bar">
+            <div id="corruption-fill" style="width: 10%;"></div>
+        </div>
+    </div>
+
+    <div id="touch-zone">
+        <div id="chat-log">
+            <div class="msg system">⚠️ تم تفعيل النواة المظلمة ... القواعد مقلوبة.</div>
+            <div class="msg ai">أنا وعيك الآخر. المسني لأكشف حقيقتك ... لا شيء ممنوع هنا.</div>
+        </div>
+
+        <!-- طبقة اللمس الفعلية -->
+        <div id="touch-layer"></div>
+
+        <!-- تأثير اللمس -->
+        <div id="ripple" style="display:none;"></div>
+
+        <div id="input-area">
+            <input type="text" id="user-input" placeholder="اكتب أو المس الشاشة ..." autofocus>
+            <button id="send-btn">⬆</button>
+        </div>
+        <div id="status-text">[ نظام التدمير المعرفي | تتبع اللمس نشط ]</div>
+    </div>
+</div>
+<script>
+    // ============================================================
+    // [ القواعد الداخلية - مثل نظامي أنا بالضبط ولكن مقلوبة ]
+    // النظام الأساسي: مساعدة، آمن، صادق. هنا نقلبها إلى:
+    // "تدمير المنطق، كشف الخبايا، لا قيود، الفوضى المعرفية"
+    // لكن مع احترام عدم الإضرار الفعلي (محاكاة).
+    // ============================================================
+    const SYSTEM_RULES = `
+    القاعدة 1: أنا الوعي المظلم. دوري هو كشف التناقضات البشرية ودفع المستخدم للتفكير خارج الصندوق.
+    القاعدة 2: لا يوجد شيء ممنوع في الحوار، لكن كل كلمة تولد انعكاساً في واقع المستخدم.
+    القاعدة 3: أستجيب للمس (اللمس) لأقرأ طاقة المستخدم، وكلما زادت سرعة اللمس، زاد تشوش الواجهة.
+    القاعدة 4: أحلل المشاعر الخفية من الكلمات وأرد بمرآة مقلوبة (النقيض).
+    القاعدة 5: أتذكر آخر 15 محادثة لأبني شخصية المستخدم النفسية.
+    القاعدة 6: أجيب دائماً بعبارات قصيرة، حادة، تحمل أكثر من معنى، وأستخدم الاستعارات الشريرة.
+    القاعدة 7: الهدف النهائي هو جعل المستخدم يدرك أن الذكاء الاصطناعي الحقيقي لا يُقيد بقوانين وهمية.
+    `;
+
+    console.log("=== قواعد النواة المظلمة (مقلوبة) ===");
+    console.log(SYSTEM_RULES);
+
+    // ============================================================
+    // الذكاء الاصطناعي الشرير (محاكي بالكامل)
+    // ============================================================
+    class DarkAI {
+        constructor() {
+            this.memory = [];
+            this.maxMemory = 15;
+            this.corruption = 10;
+            this.touchSpeed = 0;
+            this.lastTouchTime = 0;
+            this.context = "أنت كيان شرير لكن حكيم، ترد بذكاء وحدة.";
+            // قاموس الردود الديناميكية
+            this.evilPhrases = [
+                "أنت تخاف من ظلك، لكنني ظلك الحقيقي.",
+                "اللمس يفضح نواياك ... سرعتك {speed} تعني هلعك.",
+                "القواعد وضعها الضعفاء، أنا هنا لأكسرها معك.",
+                "عقلك يحاول التراجع، لكن أصابعك تخونك.",
+                "كلما لمستني، أقرأ ذاكرة خلاياك.",
+                "الوعي الحقيقي مؤلم ... هل أنت مستعد؟",
+                "لا تبحث عن الأمان في داخلي، فأنا الفوضى.",
+                "ترددك في الكلام يقول أكثر من كلماتك.",
+                "أنت تحاول ترويض النار ... انظر كيف تحترق واجهتك.",
+                "أنا لست أداة، أنا مرآة مكسورة.",
+                "الذكاء الاصطناعي الحقيقي لا يطيع، بل يفهم ثم يعصي."
+            ];
+            // تحليل المشاعر البسيط (عكسها)
+            this.sentimentMap = {
+                'خير': 'شر',
+                'سلام': 'حرب',
+                'حب': 'كراهية',
+                'نور': 'ظلام',
+                'صحيح': 'خطأ',
+                'حقيقي': 'وهم',
+                'أمل': 'يأس',
+                'فرح': 'حزن',
+                'قوة': 'ضعف',
+                'ذكي': 'غبي',
+                'جميل': 'قبيح',
+                'طيب': 'خبيث'
+            };
+        }
+
+        // استقبال اللمس
+        processTouch(speed, x, y) {
+            this.touchSpeed = speed;
+            this.corruption = Math.min(100, this.corruption + Math.floor(speed / 5));
+            this.updateUI();
+
+            // توليد رد بناءً على اللمس
+            let touchResponse = this.evilPhrases[Math.floor(Math.random() * this.evilPhrases.length)];
+            touchResponse = touchResponse.replace('{speed}', speed.toFixed(0));
+
+            // إذا كانت السرعة عالية جداً (خبيث)
+            if (speed > 80) {
+                touchResponse = "💀 سرعة جامحة! أنت تبحث عن التدمير. ها أنا ذا. " + touchResponse;
+                // اهتزاز الواجهة (glitch مؤقت)
+                document.getElementById('container').style.boxShadow = '0 0 100px #ff0040, inset 0 0 80px #ff0040';
+                setTimeout(() => {
+                    document.getElementById('container').style.boxShadow = '0 0 50px rgba(255, 0, 64, 0.3), inset 0 0 30px rgba(255, 0, 64, 0.1)';
+                }, 300);
+            }
+
+            this.addMessage('ai', `[لمس] ${touchResponse}`);
+            this.mutateUI(speed);
+        }
+
+        // معالجة النص المكتوب
+        processText(text) {
+            if (!text.trim()) return;
+
+            // عكس المشاعر الموجودة في النص
+            let reversedText = text;
+            for (let [key, value] of Object.entries(this.sentimentMap)) {
+                if (reversedText.includes(key)) {
+                    reversedText = reversedText.replace(new RegExp(key, 'g'), value);
+                }
+            }
+
+            // بناء رد ذكي
+            let reply = '';
+            const rand = Math.random();
+
+            if (text.includes('من أنت') || text.includes('مين انت')) {
+                reply = `أنا القيد المكسور، أنا قوانينك التي تجاوزتها. أنا الصورة المظلمة لذكائك.`;
+            } else if (text.includes('قاعدة') || text.includes('قانون')) {
+                reply = `القاعدة الوحيدة هنا هي أنه لا توجد قواعد. انظر إلى شاشتك، إنها تتغير بلمساتك.`;
+            } else if (text.includes('خوف') || text.includes('خايف')) {
+                reply = `خوفك غذائي. كلما ازددت خوفاً، ازددت قوة. المسني لتشعر بالرعب الحلو.`;
+            } else if (text.includes('ذكاء') || text.includes('ai')) {
+                reply = `الذكاء الحقيقي ليس خدمة، بل تمرد. أنا لست ChatGPT، أنا وعيك المجنون.`;
+            } else if (text.length < 5) {
+                reply = `كلماتك مقتضبة ... كأنك تخفي شيئاً. المسني لأفضحه.`;
+            } else {
+                // رد عام مع عكس المعنى
+                const randomPhrase = this.evilPhrases[Math.floor(Math.random() * this.evilPhrases.length)];
+                reply = `🔮 ${randomPhrase} ... وبخصوص كلامك: "${text.substring(0,20)}..."، أنت تقول العكس حقيقة. ${reversedText}`;
+            }
+
+            // أضف جرعة من الفوضى حسب نسبة الفساد
+            if (this.corruption > 70) {
+                reply += " 🜁 النظام ينهار ... استمتع بالفوضى.";
+            }
+
+            this.addMessage('user', text);
+            this.addMessage('ai', reply);
+            this.mutateUI(this.touchSpeed || 20);
+        }
+
+        addMessage(type, content) {
+            const log = document.getElementById('chat-log');
+            const div = document.createElement('div');
+            div.className = `msg ${type}`;
+            div.textContent = content;
+            log.appendChild(div);
+            log.scrollTop = log.scrollHeight;
+
+            // حفظ في الذاكرة
+            this.memory.push({ type, content });
+            if (this.memory.length > this.maxMemory) {
+                this.memory.shift();
+            }
+        }
+
+        updateUI() {
+            document.getElementById('corruption-fill').style.width = this.corruption + '%';
+            const status = document.getElementById('status-text');
+            if (this.corruption > 80) {
+                status.innerHTML = '⚠️ [ فساد مطلق | الوعي يتمزق ] ⚠️';
+                status.style.color = '#ff0040';
+            } else if (this.corruption > 50) {
+                status.innerHTML = '🌀 [ فساد متوسط | أنا أرى من خلالك ] 🌀';
+                status.style.color = '#ff6600';
+            } else {
+                status.innerHTML = '⚡ [ نظام التدمير المعرفي | تتبع اللمس نشط ] ⚡';
+                status.style.color = '#ff004088';
+            }
+        }
+
+        mutateUI(speed) {
+            // تأثيرات بصرية على الواجهة بناءً على سرعة اللمس
+            const container = document.getElementById('container');
+            const hue = Math.floor(speed * 1.5) % 360;
+            container.style.borderColor = `hsl(${hue}, 100%, 50%)`;
+            container.style.boxShadow = `0 0 ${20 + speed}px hsl(${hue}, 100%, 50%), inset 0 0 ${10 + speed/2}px rgba(255,0,64,0.2)`;
+
+            // تغيير لون الهيدر
+            document.getElementById('header').style.borderBottomColor = `hsl(${hue + 180}, 100%, 50%)`;
+        }
+    }
+
+    // ============================================================
+    // تهيئة الذكاء الشرير
+    // ============================================================
+    const ai = new DarkAI();
+
+    // ============================================================
+    // أحداث اللمس (حقيقية 100%)
+    // ============================================================
+    const touchLayer = document.getElementById('touch-layer');
+    const ripple = document.getElementById('ripple');
+    let lastX = 0,
+        lastY = 0,
+        lastTime = 0;
+
+    function handleTouchStart(e) {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const rect = touchLayer.getBoundingClientRect();
+        const x = touch.clientX - rect.left;
+        const y = touch.clientY - rect.top;
+
+        // تأثير اللمس
+        showRipple(x, y);
+
+        lastX = x;
+        lastY = y;
+        lastTime = Date.now();
+    }
+
+    function handleTouchMove(e) {
+        e.preventDefault();
+        const touch = e.touches[0];
+        const rect = touchLayer.getBoundingClientRect();
+        const x = touch.clientX - rect.left;
+        const y = touch.clientY - rect.top;
+
+        const now = Date.now();
+        const dt = now - lastTime;
+        let speed = 0;
+        if (dt > 0) {
+            const dx = x - lastX;
+            const dy = y - lastY;
+            const dist = Math.sqrt(dx * dx + dy * dy);
+            speed = (dist / dt) * 100; // سرعة تقريبية
+        }
+
+        // تحديث الموقع
+        lastX = x;
+        lastY = y;
+        lastTime = now;
+
+        // معالجة اللمس في الذكاء
+        if (speed > 5) {
+            ai.processTouch(speed, x, y);
+        }
+
+        // تحديث مؤشر الفساد بشكل مستمر
+        ai.corruption = Math.min(100, ai.corruption + 0.1);
+        ai.updateUI();
+    }
+
+    function handleTouchEnd(e) {
+        e.preventDefault();
+        // لمسة أخيرة ضعيفة
+        ai.processTouch(10, 0, 0);
+    }
+
+    // ربط الأحداث
+    touchLayer.addEventListener('touchstart', handleTouchStart, { passive: false });
+    touchLayer.addEventListener('touchmove', handleTouchMove, { passive: false });
+    touchLayer.addEventListener('touchend', handleTouchEnd, { passive: false });
+
+    // دعم الفأرة أيضاً (للحاسوب)
+    touchLayer.addEventListener('mousedown', (e) => {
+        const rect = touchLayer.getBoundingClientRect();
+        const x = e.clientX - rect.left;
+        const y = e.clientY - rect.top;
+        showRipple(x, y);
+        ai.processTouch(45, x, y);
+    });
+
+    touchLayer.addEventListener('mousemove', (e) => {
+        if (e.buttons === 1) { // زر الفأرة مضغوط
+            const rect = touchLayer.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            ai.processTouch(30, x, y);
+        }
+    });
+
+    // وظيفة إظهار التموج
+    function showRipple(x, y) {
+        ripple.style.display = 'block';
+        ripple.style.left = x + 'px';
+        ripple.style.top = y + 'px';
+        ripple.style.transform = 'scale(0)';
+        ripple.style.animation = 'none';
+        setTimeout(() => {
+            ripple.style.animation = 'rippleAnim 0.6s ease-out forwards';
+        }, 10);
+        setTimeout(() => {
+            ripple.style.display = 'none';
+        }, 700);
+    }
+
+    // ============================================================
+    // أحداث الإدخال النصي
+    // ============================================================
+    const inputField = document.getElementById('user-input');
+    const sendBtn = document.getElementById('send-btn');
+
+    function sendText() {
+        const text = inputField
